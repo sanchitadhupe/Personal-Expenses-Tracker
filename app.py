@@ -149,6 +149,9 @@ def _start_scheduler(app: Flask):
         app.logger.warning(f"SMS scheduler could not start: {exc}")
 
 
+# Create Flask application for Vercel
+app = create_app()
+
+# Run locally when executing app.py directly
 if __name__ == "__main__":
-    flask_app = create_app()
-    flask_app.run(host="0.0.0.0", debug=True, port=5000)
+    app.run(host="0.0.0.0", debug=True, port=5000)
