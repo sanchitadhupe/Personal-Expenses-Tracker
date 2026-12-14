@@ -1,0 +1,31 @@
+{% extends "auth/base_auth.html" %}
+{% block title %}Login – Expense Tracker{% endblock %}
+
+{% block auth_content %}
+<h2 style="margin-bottom:6px">Welcome Back</h2>
+<p style="color:var(--muted);font-size:13px;margin-bottom:24px">
+  Enter your email to receive a login OTP.
+</p>
+
+<form method="post" action="{{ url_for('auth.login') }}">
+  <div class="form-group" style="margin-bottom:16px">
+    <label>Email Address <span class="required-star">*</span></label>
+    <input type="email" name="email" required placeholder="e.g. you@gmail.com" autofocus>
+    <small style="color:var(--muted)">We'll send a one-time password to your inbox.</small>
+  </div>
+  <div class="form-group" style="margin-bottom:20px">
+    <label>Mobile Number <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+    <input type="tel" name="mobile" placeholder="e.g. 9876543210" maxlength="15"
+           style="letter-spacing:1px">
+    <small style="color:var(--muted)">OTP will also be sent as SMS to your mobile.</small>
+  </div>
+  <button type="submit" class="btn btn-primary" style="width:100%">
+    Send Login OTP
+  </button>
+</form>
+
+<p style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted)">
+  New user?
+  <a href="{{ url_for('auth.register') }}">Create an account</a>
+</p>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My Profile – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>My Profile</h1>
+  <p>Update your name and mobile number.</p>
+</div>
+
+<div class="card" style="max-width:520px">
+  <div style="padding:28px 32px">
+
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--accent);
+                  display:flex;align-items:center;justify-content:center;
+                  font-size:26px;font-weight:700;color:#fff">
+        {{ user.name[0].upper() if user.name else '?' }}
+      </div>
+      <div>
+        <div style="font-size:17px;font-weight:600">{{ user.name }}</div>
+        <div style="font-size:13px;color:var(--muted)">{{ user.email }}</div>
+        {% if user.is_verified %}
+          <span class="badge badge-essential" style="margin-top:4px">✓ Verified</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('profile.index') }}">
+      <div class="form-group" style="margin-bottom:18px">
+        <label>Full Name <span class="required-star">*</span></label>
+        <input type="text" name="name" value="{{ user.name }}" required
+               placeholder="Your full name">
+      </div>
+
+      <div class="form-group" style="margin-bottom:18px">
+        <label>Email Address</label>
+        <input type="email" value="{{ user.email }}" disabled
+               style="background:var(--surface);color:var(--muted);cursor:not-allowed">
+        <small style="color:var(--muted)">Email cannot be changed.</small>
+      </div>
+
+      <div class="form-group" style="margin-bottom:24px">
+        <label>Mobile Number</label>
+        <input type="tel" name="mobile"
+               value="{{ user.mobile or '' }}"
+               placeholder="e.g. 9876543210" maxlength="15">
+        <small style="color:var(--muted)">
+          Used for SMS notifications. Enter 10-digit number (auto-prefixed with +91).
+        </small>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<div class="card" style="max-width:520px;margin-top:16px">
+  <div style="padding:20px 32px">
+    <h3 style="margin-bottom:12px;font-size:15px">Account Info</h3>
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:8px 0;color:var(--muted);width:140px">Member since</td>
+        <td style="padding:8px 0">{{ user.created_at[:10] if user.created_at else '—' }}</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:8px 0;color:var(--muted)">Email</td>
+        <td style="padding:8px 0">{{ user.email }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:var(--muted)">Mobile</td>
+        <td style="padding:8px 0">{{ user.mobile or '—' }}</td>
+      </tr>
+    </table>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">Log Out</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

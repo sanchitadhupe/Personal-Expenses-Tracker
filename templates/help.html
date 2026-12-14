@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Help & FAQ – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Help &amp; FAQ</h1>
+  <p>Answers to common questions. Most issues can be resolved in under a minute — no waiting required.</p>
+</div>
+
+<!-- ── Quick nav ──────────────────────────────────────────────────────── -->
+<div class="form-card" style="margin-bottom:24px">
+  <strong>Jump to:</strong>
+  <span style="margin-left:10px">
+    <a href="#import-issues">Import Issues</a> &nbsp;·&nbsp;
+    <a href="#categories">Categories</a> &nbsp;·&nbsp;
+    <a href="#banks">Indian Banks</a> &nbsp;·&nbsp;
+    <a href="#features">Features &amp; Pricing</a> &nbsp;·&nbsp;
+    <a href="#data">My Data</a>
+  </span>
+</div>
+
+<!-- ── Section: Import Issues ────────────────────────────────────────── -->
+<div class="form-card" id="import-issues" style="margin-bottom:20px">
+  <h3 style="margin-bottom:16px">Import Issues</h3>
+
+  <details open style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      My import failed with "Could not read file" — what do I do?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      <ul style="margin:0;padding-left:18px">
+        <li>Make sure the file is <strong>.csv</strong> or <strong>.xlsx</strong> (not .xls from very old Excel).</li>
+        <li>If it's a CSV, open it in Notepad and save as <strong>UTF-8 encoding</strong> (File → Save As → Encoding: UTF-8).</li>
+        <li>Check that the file isn't password-protected or corrupted.</li>
+        <li>Remove any merged cells if it's an Excel file.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      Some rows were skipped — why?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Rows are skipped for two reasons:
+      <ul style="margin:4px 0;padding-left:18px">
+        <li><strong>Duplicates:</strong> A transaction with that ID already exists. This is intentional — re-uploading the same file is safe.</li>
+        <li><strong>Data errors:</strong> Missing required fields (Date, Amount, Category) or invalid values. Check the warning messages shown after import.</li>
+      </ul>
+      The <strong>Import History</strong> table on the Import page shows exactly how many rows were inserted, skipped, and failed for each upload.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      A previous import was "Partial" — can I retry it?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Yes. Fix the rows that had errors, then upload the file again.
+      Rows that already imported successfully will be detected as duplicates and skipped automatically —
+      only new or fixed rows will be inserted.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      What is the correct column format for Standard import?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Required columns: <code>Date</code>, <code>Expense_Type</code>, <code>Category</code>,
+      <code>Amount_INR</code>, <code>Payment_Mode</code>.
+      Optional: <code>Transaction_ID</code>, <code>Festival</code>, <code>Item_or_Purpose</code>,
+      <code>Quantity</code>, <code>Planned_or_Actual</code>, <code>Essential_or_Discretionary</code>, <code>Notes</code>.<br><br>
+      <strong>Tip:</strong> Download a CSV export from the app first — it has all the correct column headers.
+    </div>
+  </details>
+</div>
+
+<!-- ── Section: Banks ────────────────────────────────────────────────── -->
+<div class="form-card" id="banks" style="margin-bottom:20px">
+  <h3 style="margin-bottom:16px">Indian Bank Statements</h3>
+
+  <details open style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      How do I import from HDFC / Axis / Canara Bank?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      <strong>HDFC Bank:</strong><br>
+      NetBanking → My Accounts → View Statement → Select date range → Download (CSV format).<br>
+      Then go to <a href="/io/">Import &amp; Export</a>, choose <strong>HDFC Bank</strong> from the format dropdown, and upload.<br><br>
+
+      <strong>Axis Bank:</strong><br>
+      Internet Banking → Accounts → Account Statement → Download CSV.<br>
+      <em>Important:</em> Axis CSVs have extra header rows at the top — open the file in Notepad,
+      delete every line before the row that starts with <code>Tran Date</code>, save, then upload
+      with <strong>Axis Bank</strong> selected.<br><br>
+
+      <strong>Canara Bank:</strong><br>
+      NetBanking → Reports → Account Statement → Export to CSV → choose <strong>Canara Bank</strong> format.<br><br>
+
+      After import, categories are auto-detected from the transaction narration (e.g. "Zomato" → Food &amp; Dining).
+      You can edit any transaction to correct the category.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      My bank isn't listed. Can I still import?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Yes. Open your bank's CSV in Excel, rename the columns to match the HDFC layout
+      (<code>Date</code>, <code>Narration</code>, <code>Withdrawal Amt.</code>, <code>Deposit Amt.</code>, <code>Chq./Ref.No.</code>),
+      save as CSV, and choose <strong>HDFC Bank</strong> format when uploading.<br><br>
+      Alternatively, restructure the file to match the Standard format and use that option instead.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      Credit entries appear in my bank CSV — will they be imported?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      No. When using a bank format (HDFC, Axis, Canara), only <strong>debit (expense)</strong>
+      rows are imported. Salary credits, refunds, and other incoming amounts are automatically skipped.
+    </div>
+  </details>
+</div>
+
+<!-- ── Section: Categories ───────────────────────────────────────────── -->
+<div class="form-card" id="categories" style="margin-bottom:20px">
+  <h3 style="margin-bottom:16px">Categories</h3>
+
+  <details open style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      How do I add my own expense categories?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Go to <a href="/categories/">Category Manager</a> in the sidebar.
+      Type a new category name and click <strong>Add Category</strong>.
+      It will appear in the autocomplete list on the Add Expense form immediately.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      How do I rename a category across all my transactions?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      In <a href="/categories/">Category Manager</a>, use the <strong>Rename</strong> panel.
+      Select the old name, enter the new name, and click Rename.
+      This updates the category on <strong>every transaction</strong> in the database automatically.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      A category from my bank import has the wrong name — how do I fix it?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Either:
+      <ul style="margin:4px 0;padding-left:18px">
+        <li>Go to <a href="/expenses/">Expenses</a>, filter by the wrong category, and edit individual transactions.</li>
+        <li>Or use <a href="/categories/">Category Manager → Rename</a> to bulk-rename it in one click.</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<!-- ── Section: Features & Pricing ──────────────────────────────────── -->
+<div class="form-card" id="features" style="margin-bottom:20px">
+  <h3 style="margin-bottom:16px">Features &amp; Pricing</h3>
+
+  <details open style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      Are there any paid features or paywalls?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      <strong style="color:#22863a">No.</strong> Every feature in this app is completely free:
+      <ul style="margin:4px 0;padding-left:18px">
+        <li>Dashboard, charts, and analytics</li>
+        <li>Add, edit, delete transactions</li>
+        <li>Budget Planner (monthly + festival + category budgets)</li>
+        <li>AI Advisor</li>
+        <li>Import / Export (CSV, Excel, all bank formats)</li>
+        <li>Email alerts and SMS notifications</li>
+        <li>Spending Goals and AI Predictions</li>
+        <li>Category Manager</li>
+      </ul>
+      This is a self-hosted app that runs on your own computer. There are no subscriptions, no accounts with a third party, and your data stays entirely on your machine.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      The AI Advisor says it can't connect — what do I do?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Make sure the app is running and your internet connection is active. If the issue persists,
+      check the terminal for error messages and restart the app with <code>python app.py</code>.
+    </div>
+  </details>
+</div>
+
+<!-- ── Section: My Data ──────────────────────────────────────────────── -->
+<div class="form-card" id="data" style="margin-bottom:20px">
+  <h3 style="margin-bottom:16px">My Data</h3>
+
+  <details open style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      Where is my data stored?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      All data is stored locally in a SQLite database at
+      <code>instance/expenses.db</code> inside the app folder.
+      Nothing is sent to any server. You own your data entirely.
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      How do I back up my data?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      Two options:
+      <ul style="margin:4px 0;padding-left:18px">
+        <li><strong>Export to Excel/CSV:</strong> Go to <a href="/io/">Import &amp; Export</a>
+            and download all transactions. Keep this file somewhere safe.</li>
+        <li><strong>Copy the database:</strong> Copy <code>instance/expenses.db</code>
+            to any backup location. To restore, replace the file with your backup copy.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:600;padding:4px 0">
+      I deleted a transaction by mistake — can I recover it?
+    </summary>
+    <div style="padding:10px 0 4px 16px;color:var(--text);line-height:1.7">
+      If you have an exported CSV or Excel backup, re-import the file — duplicate rows are skipped
+      so only the deleted row will be re-inserted.<br>
+      If you don't have a backup, the data cannot be recovered (SQLite deletes are permanent).
+      We recommend exporting regularly.
+    </div>
+  </details>
+</div>
+
+{% endblock %}

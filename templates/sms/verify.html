@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Verify OTP – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if mode == 'login' %}Login Verification{% else %}Email Verification{% endif %}</h1>
+  <p>Enter the 6-digit OTP sent to your email address.</p>
+</div>
+
+<div class="form-card" style="max-width:420px">
+  <p style="font-size:13.5px;margin-bottom:20px">
+    OTP sent to <strong>your registered email inbox</strong>.<br>
+    <span style="color:var(--muted);font-size:12.5px">Valid for 10 minutes. Also check your spam/junk folder.</span>
+  </p>
+
+  <form method="post" action="{{ url_for('sms.verify') }}">
+    <input type="hidden" name="mobile" value="{{ mobile }}">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <div class="form-group" style="margin-bottom:18px">
+      <label>Enter OTP <span class="required-star">*</span></label>
+      <input type="text" name="otp" required maxlength="6" minlength="6"
+             pattern="\d{6}" inputmode="numeric" autocomplete="one-time-code"
+             placeholder="______"
+             style="font-size:28px;letter-spacing:12px;text-align:center;font-weight:700">
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Verify OTP</button>
+  </form>
+
+  <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);
+              display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:12.5px;color:var(--muted)">Didn't receive it?</span>
+    <form method="post" action="{{ url_for('sms.resend_otp') }}">
+      <input type="hidden" name="mobile" value="{{ mobile }}">
+      <button type="submit" class="btn btn-outline btn-sm">Resend OTP</button>
+    </form>
+  </div>
+
+  <div style="margin-top:12px;text-align:center">
+    <a href="{{ url_for('sms.index') }}" style="font-size:12.5px;color:var(--muted)">
+      ← Back to Email Notifications
+    </a>
+  </div>
+</div>
+{% endblock %}

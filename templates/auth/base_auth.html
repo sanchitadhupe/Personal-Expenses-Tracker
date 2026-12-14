@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Expense Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--surface); }
+    .auth-box { background:#fff; border:1px solid var(--border); border-radius:10px; padding:36px 40px; width:100%; max-width:420px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+    .auth-logo { text-align:center; margin-bottom:28px; }
+    .auth-logo h1 { font-size:20px; font-weight:700; color:var(--text); margin:0; }
+    .auth-logo p  { font-size:12.5px; color:var(--muted); margin:4px 0 0; }
+  </style>
+</head>
+<body>
+<div class="auth-box">
+  <div class="auth-logo">
+    <h1>💰 Expense Tracker</h1>
+    <p>Personal Finance Manager</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ 'warning' if category == 'warning' else ('success' if category == 'success' else ('info' if category == 'info' else 'error')) }}"
+         style="margin-bottom:16px;font-size:13px">
+      {{ message }}
+    </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block auth_content %}{% endblock %}
+</div>
+</body>
+</html>

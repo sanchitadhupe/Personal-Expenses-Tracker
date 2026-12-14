@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Import / Export – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Import &amp; Export</h1>
+  <p>Import transactions from Excel, CSV, or directly from Indian bank statements. Export your data any time.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+  <!-- ── Import ────────────────────────────────────────────────────── -->
+  <div class="form-card">
+    <h3 style="margin-bottom:6px">Import Transactions</h3>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:18px">
+      Supported: <strong>.xlsx</strong> and <strong>.csv</strong>.
+      Select <strong>Standard</strong> for the app's own format, or pick your bank for automatic column mapping.
+    </p>
+
+    <form method="post" action="{{ url_for('io.import_file') }}" enctype="multipart/form-data">
+
+      <!-- Bank format selector -->
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Source / Bank Format</label>
+        <select name="bank_format" id="bankFormatSelect" onchange="showBankNote()" style="width:100%">
+          {% for key, info in bank_formats.items() %}
+            <option value="{{ key }}">{{ info.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Bank-specific hint (shown dynamically) -->
+      {% for key, info in bank_formats.items() %}
+      <div id="note_{{ key }}" class="alert alert-info"
+           style="font-size:12.5px;margin-bottom:12px;{{ 'display:none' if key != 'standard' else '' }}">
+        {{ info.note }}
+      </div>
+      {% endfor %}
+
+      <div class="upload-zone">
+        <div>Drop a file here or click Browse</div>
+        <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:16px;width:100%">
+        Upload &amp; Import
+      </button>
+    </form>
+
+    <!-- Indian bank tips -->
+    <details style="margin-top:16px;font-size:12.5px;color:var(--muted)">
+      <summary style="cursor:pointer;font-weight:600;color:var(--text)">
+        How to export from Indian banks ▸
+      </summary>
+      <div style="margin-top:10px;line-height:1.7">
+        <strong>HDFC Bank:</strong> NetBanking → My Accounts → View Statement → Select range → Download (CSV)<br>
+        <strong>Axis Bank:</strong> Internet Banking → Accounts → Account Statement → Download CSV
+        <em>(delete the extra header rows at the top before uploading)</em><br>
+        <strong>Canara Bank:</strong> NetBanking → Reports → Account Statement → Export to CSV<br><br>
+        <strong>Other banks:</strong> Export any CSV, rename columns to:
+        <code>Date, Narration, Withdrawal Amt., Deposit Amt.</code> and choose HDFC format,
+        or use Standard format with the full column set.
+      </div>
+    </details>
+  </div>
+
+  <!-- ── Export ────────────────────────────────────────────────────── -->
+  <div class="form-card">
+    <h3 style="margin-bottom:6px">Export Transactions</h3>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:18px">
+      Filter by date and type, or leave blank to export <strong>all transactions</strong>.
+    </p>
+
+    <div class="form-group" style="margin-bottom:12px">
+      <label>From Date <span style="color:var(--muted);font-weight:400">(leave blank = all)</span></label>
+      <input type="date" id="exp_from">
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>To Date <span style="color:var(--muted);font-weight:400">(leave blank = all)</span></label>
+      <input type="date" id="exp_to">
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Expense Type</label>
+      <select id="exp_type">
+        <option value="All">All</option>
+        <option value="Daily">Daily only</option>
+        <option value="Festival">Festival only</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:16px">
+      <button class="btn btn-primary" style="flex:1" onclick="doExport('csv')">
+        Download CSV
+      </button>
+      <button class="btn btn-success" style="flex:1" onclick="doExport('excel')">
+        Download Excel
+      </button>
+    </div>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:10px">
+      Tip: download CSV first, open in Excel to see the correct column layout,
+      then use it as a template for importing new data.
+    </p>
+  </div>
+
+</div>
+
+<!-- ── Import History (Problem 1 fix) ────────────────────────────────── -->
+<div class="form-card" style="margin-top:28px">
+  <h3 style="margin-bottom:4px">Import History
+    <span style="font-size:13px;font-weight:400;color:var(--muted)">(last 15 imports)</span>
+  </h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+    Every import attempt is logged here. If a previous import failed or was partial,
+    fix your file and re-upload — duplicate rows are skipped automatically.
+  </p>
+
+  {% if history %}
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead>
+        <tr style="border-bottom:2px solid var(--border);text-align:left">
+          <th style="padding:8px 10px">When</th>
+          <th style="padding:8px 10px">File</th>
+          <th style="padding:8px 10px">Format</th>
+          <th style="padding:8px 10px;text-align:right">Rows</th>
+          <th style="padding:8px 10px;text-align:right">Inserted</th>
+          <th style="padding:8px 10px;text-align:right">Skipped</th>
+          <th style="padding:8px 10px;text-align:right">Errors</th>
+          <th style="padding:8px 10px">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:8px 10px;color:var(--muted)">
+            {{ h.imported_at[:16] if h.imported_at else '—' }}
+          </td>
+          <td style="padding:8px 10px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ h.filename }}">{{ h.filename }}</td>
+          <td style="padding:8px 10px">
+            {% if h.bank_format == 'hdfc' %}HDFC Bank
+            {% elif h.bank_format == 'axis' %}Axis Bank
+            {% elif h.bank_format == 'canara' %}Canara Bank
+            {% else %}Standard{% endif %}
+          </td>
+          <td style="padding:8px 10px;text-align:right">{{ h.rows_total }}</td>
+          <td style="padding:8px 10px;text-align:right;color:var(--success, #22863a)">
+            {{ h.rows_inserted }}
+          </td>
+          <td style="padding:8px 10px;text-align:right;color:var(--muted)">
+            {{ h.rows_skipped }}
+          </td>
+          <td style="padding:8px 10px;text-align:right;color:{% if h.rows_error > 0 %}#cb2431{% else %}var(--muted){% endif %}">
+            {{ h.rows_error }}
+          </td>
+          <td style="padding:8px 10px">
+            {% if h.status == 'success' %}
+              <span style="color:#22863a;font-weight:600">✓ Success</span>
+            {% elif h.status == 'partial' %}
+              <span style="color:#e36209;font-weight:600">⚠ Partial</span>
+            {% else %}
+              <span style="color:#cb2431;font-weight:600">✗ Failed</span>
+            {% endif %}
+            {% if h.error_detail %}
+              <br><small style="color:var(--muted)">{{ h.error_detail[:80] }}</small>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:var(--muted)">No imports yet. Upload your first file above.</p>
+  {% endif %}
+</div>
+
+<script>
+var bankFormats = {{ bank_formats | tojson }};
+
+function showBankNote() {
+  var sel = document.getElementById('bankFormatSelect').value;
+  Object.keys(bankFormats).forEach(function(key) {
+    var el = document.getElementById('note_' + key);
+    if (el) el.style.display = (key === sel) ? '' : 'none';
+  });
+}
+
+function doExport(fmt) {
+  var from = (document.getElementById('exp_from').value || '').trim();
+  var to   = (document.getElementById('exp_to').value   || '').trim();
+  var type = document.getElementById('exp_type').value;
+  var url  = '/io/export/' + fmt +
+             '?date_from='    + encodeURIComponent(from) +
+             '&date_to='      + encodeURIComponent(to) +
+             '&expense_type=' + encodeURIComponent(type);
+  window.location.href = url;
+}
+</script>
+
+{% endblock %}

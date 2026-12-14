@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Expenses – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Expense Management</h1>
+  <p>View, search, add, edit, and delete transactions.</p>
+</div>
+
+<!-- Filter bar -->
+<form method="get" class="filter-bar">
+  <div class="filter-group">
+    <label>From</label>
+    <input type="date" name="date_from" value="{{ filters.date_from }}">
+  </div>
+  <div class="filter-group">
+    <label>To</label>
+    <input type="date" name="date_to" value="{{ filters.date_to }}">
+  </div>
+  <div class="filter-group">
+    <label>Type</label>
+    <select name="expense_type">
+      {% for t in expense_types %}
+        <option value="{{ t }}" {% if filters.expense_type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Category</label>
+    <select name="category">
+      {% for c in categories %}
+        <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Payment</label>
+    <select name="payment_mode">
+      {% for m in payment_modes %}
+        <option value="{{ m }}" {% if filters.payment_mode == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Search</label>
+    <input type="text" name="search" value="{{ filters.search }}" placeholder="Keyword…">
+  </div>
+  <div class="filter-group">
+    <label>Min ₹</label>
+    <input type="number" name="amount_min" value="{{ filters.amount_min }}" placeholder="0" min="0" step="1">
+  </div>
+  <div class="filter-group">
+    <label>Max ₹</label>
+    <input type="number" name="amount_max" value="{{ filters.amount_max }}" placeholder="Any" min="0" step="1">
+  </div>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="{{ url_for('expenses.list_expenses') }}" class="btn btn-outline">Reset</a>
+  <a href="{{ url_for('expenses.add_expense') }}"   class="btn btn-success" style="margin-left:auto">+ Add Expense</a>
+</form>
+
+<!-- Table -->
+<div class="table-card">
+  <div class="table-card-header">
+    <h3>{{ transactions|length }} transaction{{ 's' if transactions|length != 1 else '' }} found</h3>
+    <span style="font-size:13px;color:var(--muted)">Total shown: <strong>{{ fmt_inr(total_shown) }}</strong></span>
+  </div>
+
+  {% if transactions %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Date</th><th>Type</th><th>Category</th>
+          <th>Amount</th><th>Payment</th><th>Nature</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transactions %}
+        <tr>
+          <td><code style="font-size:11.5px">{{ t.transaction_id }}</code></td>
+          <td>{{ fmt_date(t.date) }}</td>
+          <td>
+            <span class="badge {% if t.expense_type == 'Daily' %}badge-daily{% else %}badge-festival{% endif %}">
+              {{ t.expense_type }}
+            </span>
+          </td>
+          <td>{{ t.category }}</td>
+          <td><strong>{{ fmt_inr(t.amount_inr) }}</strong></td>
+          <td>{{ t.payment_mode }}</td>
+          <td>
+            <span class="badge {% if t.essential_or_discretionary == 'Essential' %}badge-essential{% else %}badge-discretionary{% endif %}">
+              {{ t.essential_or_discretionary }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('expenses.edit_expense', txn_id=t.transaction_id) }}"
+               class="btn btn-outline btn-sm">Edit</a>
+            <button class="btn btn-danger btn-sm"
+                    onclick="confirmDelete('{{ t.transaction_id }}')">Delete</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No transactions match your filters.</p>
+    <small>Try adjusting the date range or clearing the search.</small>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Export links -->
+<div style="display:flex;gap:10px;margin-bottom:24px;">
+  <a href="{{ url_for('io.export_csv') }}" class="btn btn-outline btn-sm">Export CSV</a>
+  <a href="{{ url_for('io.export_excel') }}" class="btn btn-outline btn-sm">Export Excel</a>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <h3>Confirm Delete</h3>
+    <p>Are you sure you want to delete transaction <strong id="deleteId"></strong>? This cannot be undone.</p>
+    <div class="modal-actions">
+      <form id="deleteForm" method="post">
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+      </form>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function confirmDelete(txnId) {
+  document.getElementById('deleteId').textContent = txnId;
+  document.getElementById('deleteForm').action = '/expenses/delete/' + txnId;
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('deleteModal').classList.remove('open');
+}
+</script>
+{% endblock %}

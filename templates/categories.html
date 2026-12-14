@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Category Manager – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Category Manager</h1>
+  <p>Add your own expense categories, rename existing ones, or remove them from the suggestion list.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+
+  <!-- ── Add new category ──────────────────────────────────────── -->
+  <div class="form-card">
+    <h3 style="margin-bottom:14px">Add New Category</h3>
+    <form method="post" action="{{ url_for('categories.add_category') }}">
+      <div class="form-group">
+        <label>Category Name <span class="required-star">*</span></label>
+        <input type="text" name="name" required maxlength="60"
+               placeholder="e.g. Gym & Fitness, Online Shopping…"
+               style="width:100%">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">
+        + Add Category
+      </button>
+    </form>
+  </div>
+
+  <!-- ── Rename category ───────────────────────────────────────── -->
+  <div class="form-card">
+    <h3 style="margin-bottom:14px">Rename a Category</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
+      Renaming updates <strong>all existing transactions</strong> automatically.
+    </p>
+    <form method="post" action="{{ url_for('categories.rename_category') }}">
+      <div class="form-group">
+        <label>Current Name</label>
+        <select name="old_name" style="width:100%">
+          {% for c in all_categories %}
+            <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label>New Name <span class="required-star">*</span></label>
+        <input type="text" name="new_name" required maxlength="60"
+               placeholder="New category name" style="width:100%">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">
+        Rename
+      </button>
+    </form>
+  </div>
+
+</div>
+
+<!-- ── All categories table ────────────────────────────────────────── -->
+<div class="form-card" style="margin-top:24px">
+  <h3 style="margin-bottom:4px">All Categories
+    <span style="font-weight:400;font-size:13px;color:var(--muted)">
+      ({{ all_categories|length }} total — from your transactions + saved list)
+    </span>
+  </h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+    Categories from transactions cannot be deleted here — delete the transactions first.
+    Only your <strong>saved custom categories</strong> (shown with a bin icon) can be removed from this list.
+  </p>
+
+  {% if all_categories %}
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+    {% for c in all_categories %}
+      <span style="display:inline-flex;align-items:center;gap:6px;
+                   background:var(--surface);border:1px solid var(--border);
+                   border-radius:20px;padding:5px 14px;font-size:13px">
+        {{ c }}
+        {% if c in custom_categories %}
+          <form method="post" action="{{ url_for('categories.delete_category') }}"
+                style="display:inline;margin:0"
+                onsubmit="return confirm('Remove category\'s saved entry? Transactions keep their label.')">
+            <input type="hidden" name="name" value="{{ c }}">
+            <button type="submit"
+                    style="background:none;border:none;cursor:pointer;color:var(--muted);
+                           font-size:14px;line-height:1;padding:0;margin-left:2px"
+                    title="Remove from saved list">&#x2715;</button>
+          </form>
+        {% endif %}
+      </span>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:var(--muted)">No categories yet. Add expenses or create a custom category above.</p>
+  {% endif %}
+</div>
+
+<!-- ── Tips ──────────────────────────────────────────────────────────── -->
+<div class="alert alert-info" style="margin-top:20px">
+  <strong>Tip:</strong> When adding an expense, type any category name in the Category field.
+  Save it here to keep it in your autocomplete list permanently — even if you have no transactions in it yet.
+</div>
+
+{% endblock %}

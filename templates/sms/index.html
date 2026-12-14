@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Email Notifications – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Email Notifications</h1>
+  <p>Manage your spending alerts, budget warnings and festival reminders.</p>
+</div>
+
+{% if not credentials_ok %}
+<div class="alert alert-warning" style="margin-bottom:24px">
+  <strong>Email not configured.</strong>
+  Add <code>MAIL_EMAIL</code> and <code>MAIL_PASSWORD</code> (Gmail App Password)
+  to your <code>.env</code> file, then restart Flask.
+</div>
+{% endif %}
+
+{% if not mobile %}
+<!-- No mobile number set -->
+<div class="card" style="max-width:520px">
+  <div style="padding:28px 32px">
+    <div style="font-size:40px;text-align:center;margin-bottom:12px">📱</div>
+    <h3 style="text-align:center;margin-bottom:8px">No Mobile Number Set</h3>
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:20px">
+      To receive email notification alerts, please add your mobile number to your profile first.
+    </p>
+    <div style="text-align:center">
+      <a href="{{ url_for('profile.index') }}" class="btn btn-primary">
+        Go to My Profile → Add Mobile
+      </a>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- User has mobile — show preferences dashboard -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+  <!-- Status card -->
+  <div class="form-card">
+    <h3 style="margin-bottom:14px">Notification Account</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px">
+      <div>
+        <span style="color:var(--muted)">Name:</span>
+        <strong>{{ app_user.name }}</strong>
+      </div>
+      <div>
+        <span style="color:var(--muted)">Email:</span>
+        <strong>{{ app_user.email }}</strong>
+      </div>
+      <div>
+        <span style="color:var(--muted)">Mobile:</span>
+        <strong>{{ mobile }}</strong>
+      </div>
+      <div>
+        <span style="color:var(--muted)">Status:</span>
+        {% if sms_user and sms_user.is_active %}
+          <span class="badge badge-essential">✓ Active</span>
+        {% else %}
+          <span class="badge" style="background:#fef9c3;color:#854d0e">Paused</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <!-- Test Email -->
+      {% if sms_user %}
+      <form method="post" action="{{ url_for('sms.test_sms') }}">
+        <input type="hidden" name="mobile" value="{{ mobile }}">
+        <button type="submit" class="btn btn-outline btn-sm">Send Test Email</button>
+      </form>
+
+      <!-- Pause / Resume -->
+      {% if sms_user.is_active %}
+      <form method="post" action="{{ url_for('sms.unsubscribe') }}"
+            onsubmit="return confirm('Pause all email notifications?')">
+        <input type="hidden" name="mobile" value="{{ mobile }}">
+        <button type="submit" class="btn btn-danger btn-sm">Pause Notifications</button>
+      </form>
+      {% else %}
+      <form method="post" action="{{ url_for('sms.reactivate') }}">
+        <input type="hidden" name="mobile" value="{{ mobile }}">
+        <button type="submit" class="btn btn-success btn-sm">Resume Notifications</button>
+      </form>
+      {% endif %}
+      {% endif %}
+    </div>
+
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
+      To change your email or mobile, go to
+      <a href="{{ url_for('profile.index') }}">My Profile</a>.
+    </div>
+  </div>
+
+  <!-- Preferences form -->
+  <div class="form-card">
+    <h3 style="margin-bottom:14px">Notification Preferences</h3>
+    {% if prefs %}
+    <form method="post" action="{{ url_for('sms.save_prefs') }}">
+      <input type="hidden" name="mobile" value="{{ mobile }}">
+
+      <div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+          <input type="checkbox" name="festival_reminder"
+                 {% if prefs.festival_reminder %}checked{% endif %}>
+          Festival Reminders
+        </label>
+        <div style="margin-left:22px;margin-top:6px">
+          <label style="font-size:12px;color:var(--muted)">Days before festival</label>
+          <input type="number" name="festival_reminder_days" min="1" max="14"
+                 value="{{ prefs.festival_reminder_days }}" style="width:70px">
+        </div>
+      </div>
+
+      <div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px">
+        <div style="font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Budget Alerts</div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px">
+          <input type="checkbox" name="budget_80_alert"
+                 {% if prefs.budget_80_alert %}checked{% endif %}>
+          Alert when spending reaches 80% of budget
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px">
+          <input type="checkbox" name="budget_exceeded_alert"
+                 {% if prefs.budget_exceeded_alert %}checked{% endif %}>
+          Alert when budget is exceeded (100%+)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" name="low_balance_alert"
+                 {% if prefs.low_balance_alert %}checked{% endif %}>
+          Low balance warning below ₹
+        </label>
+        <div style="margin-left:22px;margin-top:4px">
+          <input type="number" name="low_balance_threshold" min="100" step="100"
+                 value="{{ prefs.low_balance_threshold }}" style="width:100px">
+        </div>
+      </div>
+
+      <div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+          <input type="checkbox" name="daily_summary"
+                 {% if prefs.daily_summary %}checked{% endif %}>
+          Daily Expense Summary
+        </label>
+        <div style="margin-left:22px;margin-top:6px">
+          <label style="font-size:12px;color:var(--muted)">Send at (24h time)</label>
+          <input type="time" name="daily_summary_time"
+                 value="{{ prefs.daily_summary_time }}" style="width:110px">
+        </div>
+      </div>
+
+      <div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+          <input type="checkbox" name="monthly_summary"
+                 {% if prefs.monthly_summary %}checked{% endif %}>
+          Monthly Summary (sent on 1st of each month)
+        </label>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+          <input type="checkbox" name="custom_alert"
+                 {% if prefs.custom_alert %}checked{% endif %}>
+          Custom Daily Spending Alert
+        </label>
+        <div style="margin-left:22px;margin-top:6px">
+          <label style="font-size:12px;color:var(--muted)">Alert when daily spend exceeds ₹</label>
+          <input type="number" name="custom_alert_amount" min="100" step="100"
+                 value="{{ prefs.custom_alert_amount }}" style="width:110px">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%">Save Preferences</button>
+    </form>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px">Preferences will appear once notifications are activated.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Email delivery log -->
+<div class="table-card" style="margin-top:24px">
+  <div class="table-card-header">
+    <h3>Email Delivery Log</h3>
+    <span style="font-size:12px;color:var(--muted)">Last 20 messages</span>
+  </div>
+  {% if log %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Sent At</th><th>Type</th><th>Status</th><th>Message Preview</th></tr>
+      </thead>
+      <tbody>
+        {% for entry in log %}
+        <tr>
+          <td style="font-size:12px;white-space:nowrap">{{ entry.sent_at[:16] }}</td>
+          <td><span class="badge" style="background:var(--surface);color:var(--text)">{{ entry.alert_type }}</span></td>
+          <td><span class="badge {{ 'badge-essential' if entry.status == 'sent' else 'badge-danger' }}">{{ entry.status }}</span></td>
+          <td style="font-size:12px;color:var(--muted);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            {{ entry.message[:80] }}…
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><p>No emails sent yet.</p></div>
+  {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}AI Spending Advisor – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>AI Spending Advisor</h1>
+  <p>Get personalised financial insights from your spending data.</p>
+</div>
+
+<!-- Configuration note -->
+<div class="ai-config-note" style="margin-bottom:24px">
+  <strong>How this works:</strong> The advisor analyses <em>aggregated statistics</em> — totals,
+  averages, and category summaries. No individual transaction details are sent to the AI service.
+</div>
+
+<!-- Date filter + trigger -->
+<form method="post" action="{{ url_for('ai_advisor.analyse') }}" class="filter-bar" style="margin-bottom:28px">
+  <div class="filter-group">
+    <label>From</label>
+    <input type="date" name="date_from" value="{{ date_from }}">
+  </div>
+  <div class="filter-group">
+    <label>To</label>
+    <input type="date" name="date_to"   value="{{ date_to }}">
+  </div>
+  <button type="submit" class="btn btn-purple">&#9654; Get AI Advice</button>
+</form>
+
+<!-- Spending stats summary (always visible) -->
+<div class="kpi-grid">
+  <div class="kpi-card accent">
+    <div class="kpi-label">Grand Total</div>
+    <div class="kpi-value">{{ fmt_inr(stats.grand_total) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Daily Spend</div>
+    <div class="kpi-value">{{ fmt_inr(stats.daily_total) }}</div>
+  </div>
+  <div class="kpi-card purple">
+    <div class="kpi-label">Festival Spend</div>
+    <div class="kpi-value">{{ fmt_inr(stats.festival_total) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Transactions</div>
+    <div class="kpi-value">{{ stats.total_count }}</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">Essential</div>
+    <div class="kpi-value">{{ fmt_inr(stats.essential_total) }}</div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-label">Discretionary</div>
+    <div class="kpi-value">{{ fmt_inr(stats.discretionary_total) }}</div>
+  </div>
+</div>
+
+<!-- Top categories -->
+<div class="table-card" style="max-width:520px;margin-bottom:28px">
+  <div class="table-card-header"><h3>Top 5 Categories (sent to AI)</h3></div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Category</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for c in stats.top_categories %}
+        <tr><td>{{ c.category }}</td><td>{{ fmt_inr(c.total) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AI result -->
+{% if error %}
+  <div class="ai-error-box">
+    <strong>AI Advisor unavailable:</strong> {{ error }}
+  </div>
+{% elif advice %}
+  <div class="chart-card" style="margin-bottom:0">
+    <h3 style="margin-bottom:14px">AI Analysis &amp; Recommendations</h3>
+    <div class="ai-advice-box">{{ advice }}</div>
+  </div>
+{% else %}
+  <div class="empty-state" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:40px">
+    <p>Click <strong>"Get AI Advice"</strong> to generate personalised insights.</p>
+  </div>
+{% endif %}
+{% endblock %}

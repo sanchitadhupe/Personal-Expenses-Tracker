@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Expense Tracker{% endblock %}
+
+{% block content %}
+
+<!-- Problem 2 fix: make it crystal-clear that all features are free -->
+<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;
+            padding:10px 16px;margin-bottom:18px;font-size:13px;color:#166534;
+            display:flex;align-items:center;gap:8px">
+  <span style="font-size:16px">✓</span>
+  <strong>All features are completely free.</strong>
+  No subscriptions, no paywalls — every tool on this app is available to you at no cost.
+  <a href="{{ url_for('help.index') }}#features" style="margin-left:auto;color:#166534;font-size:12px">Learn more</a>
+</div>
+
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p>Full-year spending overview for January – December 2025</p>
+</div>
+
+<!-- Date filter -->
+<form method="get" class="filter-bar">
+  <div class="filter-group">
+    <label>From</label>
+    <input type="date" name="date_from" value="{{ date_from }}">
+  </div>
+  <div class="filter-group">
+    <label>To</label>
+    <input type="date" name="date_to" value="{{ date_to }}">
+  </div>
+  <button type="submit" class="btn btn-primary">Apply</button>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline">Reset</a>
+</form>
+
+<!-- KPI cards -->
+<div class="kpi-grid">
+  <div class="kpi-card accent">
+    <div class="kpi-label">Grand Total</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.grand_total) }}</div>
+    <div class="kpi-sub">All expenses</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Daily Expenses</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.daily_total) }}</div>
+    <div class="kpi-sub">Routine spending</div>
+  </div>
+  <div class="kpi-card purple">
+    <div class="kpi-label">Festival Expenses</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.festival_total) }}</div>
+    <div class="kpi-sub">Seasonal / special</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Transactions</div>
+    <div class="kpi-value">{{ kpi.total_count }}</div>
+    <div class="kpi-sub">Total records</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Avg per Transaction</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.avg_amount) }}</div>
+    <div class="kpi-sub">Mean spend</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">Min Transaction</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.min_amount) }}</div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-label">Max Transaction</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.max_amount) }}</div>
+  </div>
+</div>
+
+<!-- Charts row 1: monthly trend + category -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>Monthly Expense Trend</h3>
+    <div id="chart-trend" class="chart-box"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Top 10 Categories</h3>
+    <div id="chart-category" class="chart-box"></div>
+  </div>
+</div>
+
+<!-- Charts row 2: three donuts -->
+<div class="charts-grid thirds">
+  <div class="chart-card">
+    <h3>Daily vs Festival</h3>
+    <div id="chart-dvf" class="chart-box"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Payment Mode</h3>
+    <div id="chart-payment" class="chart-box"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Essential vs Discretionary</h3>
+    <div id="chart-essdisc" class="chart-box"></div>
+  </div>
+</div>
+
+<script>
+  var cfg = {responsive: true, displayModeBar: false};
+  Plotly.newPlot('chart-trend',    {{ charts.trend    | safe }}.data, {{ charts.trend    | safe }}.layout, cfg);
+  Plotly.newPlot('chart-category', {{ charts.category | safe }}.data, {{ charts.category | safe }}.layout, cfg);
+  Plotly.newPlot('chart-dvf',      {{ charts.dvf      | safe }}.data, {{ charts.dvf      | safe }}.layout, cfg);
+  Plotly.newPlot('chart-payment',  {{ charts.payment  | safe }}.data, {{ charts.payment  | safe }}.layout, cfg);
+  Plotly.newPlot('chart-essdisc',  {{ charts.essdisc  | safe }}.data, {{ charts.essdisc  | safe }}.layout, cfg);
+</script>
+{% endblock %}

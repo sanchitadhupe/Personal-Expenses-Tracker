@@ -1,0 +1,35 @@
+{% extends "auth/base_auth.html" %}
+{% block title %}Register – Expense Tracker{% endblock %}
+
+{% block auth_content %}
+<h2 style="margin-bottom:6px">Create Account</h2>
+<p style="color:var(--muted);font-size:13px;margin-bottom:24px">
+  Register to access your Personal Expense Tracker.
+</p>
+
+<form method="post" action="{{ url_for('auth.register') }}">
+  <div class="form-group" style="margin-bottom:16px">
+    <label>Your Name <span class="required-star">*</span></label>
+    <input type="text" name="name" required placeholder="e.g. Rahul Sharma" autofocus>
+  </div>
+  <div class="form-group" style="margin-bottom:16px">
+    <label>Email Address <span class="required-star">*</span></label>
+    <input type="email" name="email" required placeholder="e.g. you@gmail.com">
+    <small style="color:var(--muted)">OTP will be sent to this email to verify your account.</small>
+  </div>
+  <div class="form-group" style="margin-bottom:20px">
+    <label>Mobile Number <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+    <input type="tel" name="mobile" placeholder="e.g. 9876543210" maxlength="15"
+           style="letter-spacing:1px">
+    <small style="color:var(--muted)">OTP will also be sent as SMS if MSG91 is configured.</small>
+  </div>
+  <button type="submit" class="btn btn-primary" style="width:100%">
+    Send Verification OTP
+  </button>
+</form>
+
+<p style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted)">
+  Already have an account?
+  <a href="{{ url_for('auth.login') }}">Log in</a>
+</p>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Festival Analysis – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Festival Expense Analysis</h1>
+  <p>Breakdown of seasonal and festival-specific spending across 2025.</p>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card purple">
+    <div class="kpi-label">Festival Total</div>
+    <div class="kpi-value">{{ fmt_inr(grand_total) }}</div>
+    <div class="kpi-sub">All festivals combined</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Transactions</div>
+    <div class="kpi-value">{{ txn_count }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Festivals Tracked</div>
+    <div class="kpi-value">{{ fest_summary|length }}</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>Festival-Wise Total Spend</h3>
+    <div id="chart-festival" class="chart-box-tall"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Festival Spend Share</h3>
+    <div id="chart-pie" class="chart-box-tall"></div>
+  </div>
+</div>
+
+<div class="charts-grid single">
+  <div class="chart-card">
+    <h3>Category-Wise Festival Spend</h3>
+    <div id="chart-category" class="chart-box-tall"></div>
+  </div>
+</div>
+
+<!-- Festival summary table -->
+<div class="table-card">
+  <div class="table-card-header"><h3>Festival Summary</h3></div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Festival</th><th>Total Spend</th><th>Transactions</th>
+          <th>Start Date</th><th>End Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in fest_summary %}
+        <tr>
+          <td><strong>{{ r.festival }}</strong></td>
+          <td>{{ fmt_inr(r.total) }}</td>
+          <td>{{ r.count }}</td>
+          <td>{{ fmt_date(r.start_date) }}</td>
+          <td>{{ fmt_date(r.end_date) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty-state"><p>No festival data found.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  var cfg = {responsive:true, displayModeBar:false};
+  Plotly.newPlot('chart-festival', {{ charts.festival | safe }}.data, {{ charts.festival | safe }}.layout, cfg);
+  Plotly.newPlot('chart-pie',      {{ charts.pie      | safe }}.data, {{ charts.pie      | safe }}.layout, cfg);
+  Plotly.newPlot('chart-category', {{ charts.category | safe }}.data, {{ charts.category | safe }}.layout, cfg);
+</script>
+{% endblock %}

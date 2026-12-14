@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add' if mode == 'add' else 'Edit' }} Expense – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ 'Add New' if mode == 'add' else 'Edit' }} Expense</h1>
+  <p>{{ 'Record a new transaction.' if mode == 'add' else 'Update transaction ' ~ txn_id ~ '.' }}</p>
+</div>
+
+{% if errors %}
+<div class="error-list">
+  <strong>Please fix the following:</strong>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="form-card">
+  <form method="post">
+    <div class="form-grid">
+
+      <!-- Date -->
+      <div class="form-group">
+        <label>Date <span class="required-star">*</span></label>
+        <input type="date" name="date"
+               value="{{ form_data.get('date', '') }}" required>
+      </div>
+
+      <!-- Expense type -->
+      <div class="form-group">
+        <label>Expense Type <span class="required-star">*</span></label>
+        <select name="expense_type" id="expTypeSelect" onchange="toggleFestival()">
+          {% for t in expense_types %}
+            <option value="{{ t }}"
+              {% if form_data.get('expense_type') == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Category -->
+      <div class="form-group">
+        <label>Category <span class="required-star">*</span></label>
+        <input type="text" name="category" list="cat-list"
+               value="{{ form_data.get('category', '') }}" required placeholder="e.g. Groceries & vegetables">
+        <datalist id="cat-list">
+          {% for c in categories %}<option value="{{ c }}">{% endfor %}
+        </datalist>
+      </div>
+
+      <!-- Festival (shown only for Festival type) -->
+      <div class="form-group" id="festivalGroup"
+           style="{{ '' if form_data.get('expense_type') == 'Festival' else 'display:none' }}">
+        <label>Festival Name</label>
+        <input type="text" name="festival"
+               value="{{ form_data.get('festival', '') }}"
+               placeholder="e.g. Diwali (auto-filled if blank)">
+      </div>
+
+      <!-- Amount -->
+      <div class="form-group">
+        <label>Amount (₹) <span class="required-star">*</span></label>
+        <input type="number" name="amount_inr" min="0.01" step="0.01"
+               value="{{ form_data.get('amount_inr', '') }}" required placeholder="0.00">
+      </div>
+
+      <!-- Payment mode -->
+      <div class="form-group">
+        <label>Payment Mode <span class="required-star">*</span></label>
+        <select name="payment_mode">
+          {% for m in payment_modes %}
+            <option value="{{ m }}"
+              {% if form_data.get('payment_mode') == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Item / purpose -->
+      <div class="form-group">
+        <label>Item / Purpose</label>
+        <input type="text" name="item_or_purpose"
+               value="{{ form_data.get('item_or_purpose', '') }}"
+               placeholder="Short description">
+      </div>
+
+      <!-- Quantity -->
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" name="quantity" min="0.01" step="any"
+               value="{{ form_data.get('quantity', '') }}" placeholder="Optional">
+      </div>
+
+      <!-- Planned / Actual -->
+      <div class="form-group">
+        <label>Planned or Actual</label>
+        <select name="planned_or_actual">
+          {% for pa in plan_actual %}
+            <option value="{{ pa }}"
+              {% if form_data.get('planned_or_actual', 'Actual') == pa %}selected{% endif %}>{{ pa }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Essential / Discretionary -->
+      <div class="form-group">
+        <label>Essential or Discretionary</label>
+        <select name="essential_or_discretionary">
+          {% for e in essentiality %}
+            <option value="{{ e }}"
+              {% if form_data.get('essential_or_discretionary', 'Essential') == e %}selected{% endif %}>{{ e }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group full">
+        <label>Notes</label>
+        <textarea name="notes" placeholder="Any additional notes…">{{ form_data.get('notes', '') }}</textarea>
+      </div>
+
+    </div><!-- /form-grid -->
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        {{ 'Add Transaction' if mode == 'add' else 'Save Changes' }}
+      </button>
+      <a href="{{ url_for('expenses.list_expenses') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+function toggleFestival() {
+  var type = document.getElementById('expTypeSelect').value;
+  var grp  = document.getElementById('festivalGroup');
+  grp.style.display = type === 'Festival' ? '' : 'none';
+}
+</script>
+{% endblock %}

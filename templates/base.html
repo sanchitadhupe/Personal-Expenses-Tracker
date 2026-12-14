@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Personal Expense Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <!-- Apply saved theme before first paint to avoid flash -->
+  <script>
+    (function(){var t=localStorage.getItem('appTheme');if(t)document.documentElement.setAttribute('data-theme',t);})();
+  </script>
+</head>
+<body>
+
+<!-- ── Hamburger toggle button ──────────────────────────────────────────── -->
+<button class="sidebar-toggle open" id="sidebarToggle" title="Toggle menu">&#9776;</button>
+
+<!-- ── Sidebar overlay (mobile tap-to-close) ────────────────────────────── -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">₹</span>
+    <span class="brand-text">ExpenseTracker</span>
+  </div>
+  <ul class="nav-links">
+    <li>
+      <a href="{{ url_for('dashboard.index') }}"
+         class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Dashboard
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('expenses.list_expenses') }}"
+         class="nav-link {% if active_page == 'expenses' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Expenses
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('daily.index') }}"
+         class="nav-link {% if active_page == 'daily' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Daily Analysis
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('festival.index') }}"
+         class="nav-link {% if active_page == 'festival' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Festival Analysis
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('budget.index') }}"
+         class="nav-link {% if active_page == 'budget' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Budget Planner
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('ai_advisor.index') }}"
+         class="nav-link {% if active_page == 'ai' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> AI Advisor
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('io.index') }}"
+         class="nav-link {% if active_page == 'io' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Import / Export
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('sms.index') }}"
+         class="nav-link {% if active_page == 'sms' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Email Alerts
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('goals.index') }}"
+         class="nav-link {% if active_page == 'goals' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Spending Goals
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('predictions.index') }}"
+         class="nav-link {% if active_page == 'predictions' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> AI Predictions
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('profile.index') }}"
+         class="nav-link {% if active_page == 'profile' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> My Profile
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('categories.index') }}"
+         class="nav-link {% if active_page == 'categories' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Categories
+      </a>
+    </li>
+    <li>
+      <a href="{{ url_for('help.index') }}"
+         class="nav-link {% if active_page == 'help' %}active{% endif %}">
+        <span class="nav-icon">&#9632;</span> Help &amp; FAQ
+      </a>
+    </li>
+  </ul>
+
+  <!-- ── Theme Switcher ──────────────────────────────────────────── -->
+  <div class="theme-switcher">
+    <button class="theme-btn" id="btn-day"   onclick="setTheme('day')"   title="Day Mode">☀️<br>Day</button>
+    <button class="theme-btn" id="btn-night" onclick="setTheme('night')" title="Night Mode">🌙<br>Night</button>
+    <button class="theme-btn" id="btn-eye"   onclick="setTheme('eye')"   title="Eye Safety">🍃<br>Eye Safe</button>
+  </div>
+
+  <div class="sidebar-footer">
+    Personal Expense Tracker<br/>2025<br/>
+    <span style="font-size:10px;color:#8b949e">All features free ✓</span>
+  </div>
+</nav>
+
+<!-- ── Main content ──────────────────────────────────────────────────────── -->
+<main class="main-content">
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+(function () {
+  var sidebar  = document.getElementById('sidebar');
+  var toggle   = document.getElementById('sidebarToggle');
+  var overlay  = document.getElementById('sidebarOverlay');
+  var main     = document.querySelector('.main-content');
+  var isMobile = function () { return window.innerWidth <= 768; };
+
+  // Restore saved state (desktop only)
+  var saved = localStorage.getItem('sidebarCollapsed');
+
+  function setDesktopState(collapsed) {
+    if (collapsed) {
+      sidebar.classList.add('collapsed');
+      main.classList.add('expanded');
+      toggle.classList.remove('open');
+      toggle.innerHTML = '&#9776;';
+    } else {
+      sidebar.classList.remove('collapsed');
+      main.classList.remove('expanded');
+      toggle.classList.add('open');
+      toggle.innerHTML = '&#10005;';
+    }
+  }
+
+  function openMobile() {
+    sidebar.classList.add('open-mobile');
+    overlay.classList.add('show');
+    toggle.classList.add('open');
+    toggle.innerHTML = '&#10005;';
+  }
+
+  function closeMobile() {
+    sidebar.classList.remove('open-mobile');
+    overlay.classList.remove('show');
+    toggle.classList.remove('open');
+    toggle.innerHTML = '&#9776;';
+  }
+
+  // Initial state
+  if (isMobile()) {
+    closeMobile();
+  } else {
+    setDesktopState(saved === 'true');
+  }
+
+  toggle.addEventListener('click', function () {
+    if (isMobile()) {
+      if (sidebar.classList.contains('open-mobile')) {
+        closeMobile();
+      } else {
+        openMobile();
+      }
+    } else {
+      var collapsed = !sidebar.classList.contains('collapsed');
+      setDesktopState(collapsed);
+      localStorage.setItem('sidebarCollapsed', collapsed);
+    }
+  });
+
+  // Tap overlay to close on mobile
+  overlay.addEventListener('click', closeMobile);
+
+  // Handle resize between mobile/desktop
+  window.addEventListener('resize', function () {
+    if (isMobile()) {
+      sidebar.classList.remove('collapsed');
+      main.classList.remove('expanded');
+      closeMobile();
+    } else {
+      overlay.classList.remove('show');
+      sidebar.classList.remove('open-mobile');
+      var s = localStorage.getItem('sidebarCollapsed');
+      setDesktopState(s === 'true');
+    }
+  });
+})();
+</script>
+
+<script>
+/* ── Theme switcher ───────────────────────────────────────────────── */
+(function () {
+  var themes = ['day', 'night', 'eye'];
+
+  function setTheme(theme) {
+    if (!themes.includes(theme)) theme = 'day';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('appTheme', theme);
+    themes.forEach(function (t) {
+      var btn = document.getElementById('btn-' + t);
+      if (btn) btn.classList.toggle('active', t === theme);
+    });
+  }
+
+  // Expose globally so onclick handlers work
+  window.setTheme = setTheme;
+
+  // Apply saved theme immediately on every page load
+  var saved = localStorage.getItem('appTheme') || 'day';
+  setTheme(saved);
+})();
+</script>
+
+</body>
+</html>

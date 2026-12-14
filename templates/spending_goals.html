@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Spending Goals – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Monthly Spending Goals</h1>
+  <p>Set monthly budget goals and track how much you've used with live alerts.</p>
+</div>
+
+<!-- Set Goal Form -->
+<div class="card" style="margin-bottom:24px">
+  <div style="padding:24px 28px">
+    <h3 style="margin-bottom:16px;font-size:15px">Set a New Goal</h3>
+    <form method="post" action="{{ url_for('goals.index') }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <input type="hidden" name="action" value="save">
+      <div class="form-group" style="margin-bottom:0;min-width:140px">
+        <label>Month</label>
+        <select name="month">
+          {% for num, name in months %}
+            <option value="{{ num }}" {% if num == current_month %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;min-width:100px">
+        <label>Year</label>
+        <select name="year">
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;min-width:160px">
+        <label>Goal Amount (₹)</label>
+        <input type="number" name="goal_amount" min="1" step="1" placeholder="e.g. 15000" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Set Goal</button>
+    </form>
+  </div>
+</div>
+
+<!-- Goals Status Cards -->
+{% if goal_status %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px">
+  {% for g in goal_status %}
+  <div class="card">
+    <div style="padding:20px 24px">
+
+      <!-- Month header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <div style="font-size:15px;font-weight:600">{{ g.month_label }}</div>
+          <div style="font-size:12px;color:var(--muted)">Goal: {{ fmt_inr(g.goal) }}</div>
+        </div>
+        <!-- Alert badge -->
+        {% if g.alert == 'exceeded' %}
+          <span class="badge badge-festival" style="font-size:12px">🔴 Exceeded</span>
+        {% elif g.alert == 'warning' %}
+          <span class="badge" style="background:#fff3cd;color:#856404;font-size:12px">🟠 Warning 80%+</span>
+        {% elif g.alert == 'halfway' %}
+          <span class="badge" style="background:#fff3cd;color:#856404;font-size:12px">🟡 Halfway</span>
+        {% else %}
+          <span class="badge badge-essential" style="font-size:12px">🟢 On Track</span>
+        {% endif %}
+      </div>
+
+      <!-- Progress bar -->
+      <div style="background:var(--border);border-radius:6px;height:10px;margin-bottom:10px;overflow:hidden">
+        <div style="height:100%;border-radius:6px;width:{{ g.pct }}%;
+                    background:{% if g.alert == 'exceeded' %}#dc3545{% elif g.alert == 'warning' %}#fd7e14{% elif g.alert == 'halfway' %}#ffc107{% else %}#22c55e{% endif %};
+                    transition:width 0.4s ease">
+        </div>
+      </div>
+
+      <!-- Numbers -->
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:14px">
+        <span>Spent: <strong>{{ fmt_inr(g.spent) }}</strong></span>
+        <span style="color:var(--muted)">{{ g.pct_raw }}%</span>
+        <span>Left: <strong style="color:{% if g.remaining == 0 %}#dc3545{% else %}#22c55e{% endif %}">
+          {{ fmt_inr(g.remaining) }}
+        </strong></span>
+      </div>
+
+      <!-- Alert message -->
+      {% if g.alert == 'exceeded' %}
+        <div class="alert alert-error" style="font-size:12px;margin-bottom:12px;padding:8px 12px">
+          ⚠️ You have exceeded your goal by {{ fmt_inr(g.spent - g.goal) }}!
+        </div>
+      {% elif g.alert == 'warning' %}
+        <div class="alert alert-warning" style="font-size:12px;margin-bottom:12px;padding:8px 12px">
+          ⚠️ You've used {{ g.pct_raw }}% of your goal — slow down spending!
+        </div>
+      {% endif %}
+
+      <!-- Delete button -->
+      <form method="post" action="{{ url_for('goals.index') }}"
+            onsubmit="return confirm('Delete goal for {{ g.month_label }}?')">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="year"   value="{{ g.year }}">
+        <input type="hidden" name="month"  value="{{ g.month }}">
+        <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger)">Delete</button>
+      </form>
+
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="card">
+  <div class="empty-state" style="padding:48px">
+    <p style="font-size:16px">No spending goals set yet.</p>
+    <small>Use the form above to set your first monthly goal.</small>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

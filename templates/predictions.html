@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}AI Spending Predictions – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>AI Spending Predictions</h1>
+  <p>Predict next month's spending based on your historical data.</p>
+</div>
+
+<!-- Stats Summary -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px">
+  <div class="kpi-card">
+    <div class="kpi-label">Annual Total</div>
+    <div class="kpi-value">{{ fmt_inr(stats.grand_total) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Avg / Month</div>
+    <div class="kpi-value">{{ fmt_inr(stats.avg_monthly) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Last 3-Month Avg</div>
+    <div class="kpi-value">{{ fmt_inr(stats.last3_avg) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Highest Month</div>
+    <div class="kpi-value" style="font-size:16px">{{ stats.highest_month }}</div>
+    <div class="kpi-label">{{ fmt_inr(stats.highest_month_amt) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Predicting For</div>
+    <div class="kpi-value" style="font-size:18px;color:var(--accent)">{{ stats.next_month }}</div>
+  </div>
+</div>
+
+<!-- Monthly Trend Mini Chart -->
+<div class="card" style="margin-bottom:24px">
+  <div style="padding:20px 24px">
+    <h3 style="margin-bottom:14px;font-size:15px">Monthly Spending Trend (2025)</h3>
+    <div id="trendChart" style="height:220px"></div>
+  </div>
+</div>
+
+<!-- Top Categories -->
+<div class="card" style="margin-bottom:24px">
+  <div style="padding:20px 24px">
+    <h3 style="margin-bottom:14px;font-size:15px">Top 5 Spending Categories</h3>
+    {% for cat in stats.top_categories %}
+    <div style="display:flex;justify-content:space-between;padding:7px 0;
+                border-bottom:1px solid var(--border);font-size:13px">
+      <span>{{ loop.index }}. {{ cat.category }}</span>
+      <strong>{{ fmt_inr(cat.total) }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Predict Button -->
+<div class="card" style="margin-bottom:24px">
+  <div style="padding:24px 28px">
+    <h3 style="margin-bottom:8px;font-size:15px">🤖 Get AI Prediction for {{ stats.next_month }}</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+      The AI will analyse your spending patterns and predict what you're likely to spend
+      in {{ stats.next_month }}, along with personalised saving tips.
+    </p>
+    <form method="post" action="{{ url_for('predictions.predict') }}">
+      <button type="submit" class="btn btn-primary" style="font-size:14px;padding:10px 24px">
+        ✨ Predict My {{ stats.next_month }} Spending
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Prediction Result -->
+{% if prediction %}
+<div class="card" style="margin-bottom:24px;border-left:4px solid var(--accent)">
+  <div style="padding:24px 28px">
+    <h3 style="margin-bottom:16px;font-size:15px;color:var(--accent)">
+      🤖 AI Prediction for {{ stats.next_month }}
+    </h3>
+    <div style="font-size:14px;line-height:1.75;white-space:pre-wrap;color:var(--text)">{{ prediction }}</div>
+  </div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-error" style="margin-bottom:24px">
+  <strong>AI Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+<script>
+  var months = {{ stats.monthly_data.keys() | list | tojson }};
+  var values = {{ stats.monthly_data.values() | list | tojson }};
+  Plotly.newPlot('trendChart', [{
+    x: months, y: values, type: 'bar',
+    marker: { color: '#3b82d4' },
+    text: values.map(v => '₹' + v.toLocaleString('en-IN', {maximumFractionDigits:0})),
+    textposition: 'outside',
+  }], {
+    margin: { t: 10, b: 40, l: 60, r: 10 },
+    xaxis: { title: 'Month' },
+    yaxis: { title: 'Amount (₹)' },
+    plot_bgcolor: '#f7f8fa', paper_bgcolor: '#ffffff',
+  }, { responsive: true, displayModeBar: false });
+</script>
+{% endblock %}

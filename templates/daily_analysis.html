@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Daily Analysis – Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Daily Expense Analysis</h1>
+  <p>Deep-dive into your day-to-day spending patterns — trends, peak days, and weekly comparisons.</p>
+</div>
+
+<!-- Date filter -->
+<form method="get" class="filter-bar">
+  <div class="filter-group">
+    <label>From</label>
+    <input type="date" name="date_from" value="{{ date_from }}">
+  </div>
+  <div class="filter-group">
+    <label>To</label>
+    <input type="date" name="date_to" value="{{ date_to }}">
+  </div>
+  <button type="submit" class="btn btn-primary">Apply</button>
+  <a href="{{ url_for('daily.index') }}" class="btn btn-outline">Reset</a>
+</form>
+
+<!-- KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card accent">
+    <div class="kpi-label">Daily Total</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.daily_total) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Transactions</div>
+    <div class="kpi-value">{{ kpi.total_count }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Avg per Transaction</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.avg_amount) }}</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">Min Amount</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.min_amount) }}</div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-label">Max Amount</div>
+    <div class="kpi-value">{{ fmt_inr(kpi.max_amount) }}</div>
+  </div>
+</div>
+
+<!-- Chart 1: Daily trend (full width) -->
+<div class="charts-grid single">
+  <div class="chart-card">
+    <h3>Daily Spending Trend</h3>
+    <div id="chart-trend" class="chart-box-tall"></div>
+  </div>
+</div>
+
+<!-- Charts 2 + 3: Category bar + Day-of-Week bar -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>Category-Wise Spend</h3>
+    <div id="chart-category" class="chart-box-tall"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Spending by Day of Week</h3>
+    <p style="font-size:12px;color:var(--muted);margin:-8px 0 10px">Which day of the week do you spend the most?</p>
+    <div id="chart-dow" class="chart-box-tall"></div>
+  </div>
+</div>
+
+<!-- Charts 4 + 5: Weekly trend + Top days -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>Weekly Spend Comparison</h3>
+    <p style="font-size:12px;color:var(--muted);margin:-8px 0 10px">How does spending change week by week?</p>
+    <div id="chart-weekly" class="chart-box"></div>
+  </div>
+  <div class="chart-card">
+    <h3>Top 7 Highest Spending Days</h3>
+    <p style="font-size:12px;color:var(--muted);margin:-8px 0 10px">Your biggest single-day splurges.</p>
+    <div id="chart-topdays" class="chart-box"></div>
+  </div>
+</div>
+
+<!-- Category breakdown table -->
+<div class="table-card">
+  <div class="table-card-header"><h3>Category Breakdown</h3></div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Category</th><th>Total Spent</th><th>Transactions</th></tr></thead>
+      <tbody>
+        {% for r in cat_rows %}
+        <tr>
+          <td>{{ r.category }}</td>
+          <td><strong>{{ fmt_inr(r.total) }}</strong></td>
+          <td>{{ r.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  var cfg = {responsive:true, displayModeBar:false};
+  Plotly.newPlot('chart-trend',   {{ charts.trend    | safe }}.data, {{ charts.trend    | safe }}.layout, cfg);
+  Plotly.newPlot('chart-category',{{ charts.category | safe }}.data, {{ charts.category | safe }}.layout, cfg);
+  Plotly.newPlot('chart-dow',     {{ charts.dow      | safe }}.data, {{ charts.dow      | safe }}.layout, cfg);
+  Plotly.newPlot('chart-weekly',  {{ charts.weekly   | safe }}.data, {{ charts.weekly   | safe }}.layout, cfg);
+  Plotly.newPlot('chart-topdays', {{ charts.top_days | safe }}.data, {{ charts.top_days | safe }}.layout, cfg);
+</script>
+{% endblock %}
